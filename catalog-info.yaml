@@ -1,0 +1,16 @@
+# Describes this service to Backstage, which shows it in the catalog.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-api
+  description: "Keeps track of customer orders"
+  annotations:
+    # Which GitHub repo this service belongs to.
+    github.com/project-slug: pasidunethmina/orders-api
+  links:
+    - url: https://github.com/pasidunethmina/orders-api/actions
+      title: Pipeline runs
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/platform-team

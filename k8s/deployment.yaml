@@ -1,0 +1,42 @@
+# A Deployment tells Kubernetes what to run and how many copies to keep running.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+spec:
+  # Keep two copies (pods) running at all times.
+  replicas: 2
+
+  # Manage the pods that carry this label.
+  selector:
+    matchLabels:
+      app: orders-api
+
+  # The template used to create each pod.
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: app
+          # The image to run. The first pipeline run replaces "latest" with an exact commit.
+          # The pipeline updates this line, so don't edit it by hand.
+          image: ghcr.io/pasidunethmina/orders-api:latest
+          ports:
+            - name: http
+              containerPort: 8080
+
+          # Only send visitors to a pod once its health check passes.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+
+          # Reserve a little CPU and memory, and cap the memory each pod can use.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

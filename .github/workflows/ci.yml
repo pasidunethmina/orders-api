@@ -1,0 +1,89 @@
+name: CI
+
+# Run this pipeline every time code is pushed to GitHub.
+on: push
+
+# By default, the pipeline may only read the code.
+permissions:
+  contents: read
+
+# Finish one run per branch before starting the next, so versions deploy in order.
+concurrency:
+  group: ci-${{ github.ref }}
+
+jobs:
+  # Job 1: check that the app works.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Run the tests
+        run: npm test
+
+  # Job 2: build the image and upload it. Only runs if the tests passed,
+  # and only for the main branch.
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # allows uploading the image
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up the Docker builder
+        uses: docker/setup-buildx-action@v4
+
+      # GITHUB_TOKEN is a temporary password GitHub creates for each run.
+      - name: Sign in to GitHub's image registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Each image gets two tags: the exact commit it was built from, and "latest".
+      - name: Build and upload the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}:latest
+
+  # Job 3: write the new image version into Git. Argo CD sees the change
+  # and deploys it. Only runs if the image was uploaded.
+  deploy:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # allows saving a commit to this repo
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # A commit made with GITHUB_TOKEN does not start the pipeline again,
+      # so this cannot loop forever.
+      - name: Update the image version in Git
+        run: |
+          sed -i "s|image: ghcr.io/$GITHUB_REPOSITORY:.*|image: ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA|" k8s/deployment.yaml
+          if git diff --quiet; then
+            echo "This version is already in Git."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Deploy $GITHUB_SHA"
+          git push

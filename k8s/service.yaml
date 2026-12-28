@@ -1,0 +1,13 @@
+# A Service gives the pods one fixed address, even as pods come and go.
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+spec:
+  # Send traffic to every ready pod that carries this label.
+  selector:
+    app: orders-api
+  ports:
+    - name: http
+      port: 80 # the Service's own port
+      targetPort: http # the port named "http" on the pod (8080)
