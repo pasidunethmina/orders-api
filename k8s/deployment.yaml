@@ -3,6 +3,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: orders-api
+  labels:
+    app: orders-api # the portal finds the service by this label
 spec:
   # Keep two copies (pods) running at all times.
   replicas: 2

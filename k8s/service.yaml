@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: orders-api
+  labels:
+    app: orders-api # the portal finds the service by this label
 spec:
   # Send traffic to every ready pod that carries this label.
   selector:

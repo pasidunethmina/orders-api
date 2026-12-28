@@ -7,6 +7,9 @@ metadata:
   annotations:
     # Which GitHub repo this service belongs to.
     github.com/project-slug: pasidunethmina/orders-api
+    # How the portal finds this service in Kubernetes.
+    backstage.io/kubernetes-namespace: default
+    backstage.io/kubernetes-label-selector: app=orders-api
   links:
     - url: https://github.com/pasidunethmina/orders-api/actions
       title: Pipeline runs
