@@ -1,0 +1,8 @@
+# Settings for this service's docs, which the portal shows under "TechDocs".
+# The pages themselves are in the docs folder.
+site_name: orders-api
+nav:
+  - About: index.md
+  - Changing and deploying: deploying.md
+plugins:
+  - techdocs-core

@@ -7,6 +7,8 @@ metadata:
   annotations:
     # Which GitHub repo this service belongs to.
     github.com/project-slug: pasidunethmina/orders-api
+    # Show the docs folder in the portal.
+    backstage.io/techdocs-ref: dir:.
     # How the portal finds this service in Kubernetes.
     backstage.io/kubernetes-namespace: default
     backstage.io/kubernetes-label-selector: app=orders-api
